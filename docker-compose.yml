@@ -1,0 +1,13 @@
+# Chạy: docker compose up -d   ·   Mở: http://localhost:8080/studio
+services:
+  tmj:
+    build: .
+    image: tmj-factory
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    env_file: .env
+    volumes:
+      - tmj-data:/data
+volumes:
+  tmj-data:

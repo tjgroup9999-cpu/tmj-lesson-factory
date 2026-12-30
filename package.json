@@ -1,0 +1,21 @@
+{
+  "name": "tmj-factory",
+  "version": "1.0.0",
+  "description": "TMJ Lesson Factory: web app + máy chủ chạy các bước máy thật (Claude, ElevenLabs, dựng MP4)",
+  "bin": {
+    "factory": "factory.js",
+    "tmj-server": "server.js"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "selftest": "node factory.js selftest"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
+    "@fontsource/be-vietnam-pro": "^5.3.1",
+    "playwright": "1.63.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TMJ Studio</title>
+<meta name="claude:search" content="Công cụ biến một buổi record đàm thoại với chuyên gia thành video bài học: tải file ghi âm, máy chuyển giọng thành chữ, tách theo bài, viết kịch bản demo, người duyệt từng bài, máy dựng video. Giao diện gọn kiểu Apple, năm bước theo thứ tự trên một màn hình. Giống một trình hướng dẫn (wizard) sản xuất video e-learning.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE a single-purpose studio tool: calm, one task at a time
+   IDEA a production line on one page: five numbered stations from record to finished video, each lights green when done
+   PICTURE the session's five-step track and the video players at the end
+   COLOUR #F5F5F7 ground, white cards, ink #1D1D1F, action blue #0071E3, green for done; TMJ orange only in the logo
+   TYPE system San Francisco, Be Vietnam Pro fallback
+   LAYOUT narrow centred column (max 920px) on every screen; steps stack vertically */
+:root{color-scheme:light dark;--bg:light-dark(#F5F5F7,#000);--panel:light-dark(#fff,#1C1C1E);--ink:light-dark(#1D1D1F,#F5F5F7);--mute:light-dark(#6E6E73,#98989D);--line:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.1));--fill:light-dark(#E8E8ED,#2C2C2E);--fill2:light-dark(#F2F2F7,#242426);
+--blue:light-dark(#0071E3,#0A84FF);--btint:light-dark(#E8F2FD,#0A2540);--green:light-dark(#248A3D,#30D158);--gtint:light-dark(#E8F6EC,#10301A);--red:light-dark(#D70015,#FF453A);--rtint:light-dark(#FDECEC,#3A1416);--orange:light-dark(#C93400,#FF9F0A);--otint:light-dark(#FFF4E5,#3A2608);--shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.05)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text","Be Vietnam Pro","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{margin:0;line-height:1.12;letter-spacing:-.022em;font-weight:700;text-wrap:balance}h1{font-size:clamp(28px,4vw,38px)}h2{font-size:21px;font-weight:650}h3{font-size:17px;font-weight:600}
+p{margin:.4em 0}a{color:var(--blue);text-decoration:none}
+.bar{position:sticky;top:0;z-index:20;background:light-dark(rgba(245,245,247,.85),rgba(0,0,0,.8));backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+.bar .in{max-width:920px;margin:0 auto;padding:10px 16px;display:flex;gap:12px;align-items:center}
+.brand{display:flex;gap:10px;align-items:center;font-weight:650}.brand small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+main{max-width:920px;margin:0 auto;padding:24px 16px 120px}
+.top{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;margin-bottom:20px}.top p{color:var(--mute);margin-top:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:0;background:var(--fill);border-radius:980px;padding:9px 18px;font-weight:500;font-size:15px;cursor:pointer;min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;text-decoration:none;color:var(--ink)}
+.btn:hover{filter:brightness(.96)}.btn.pri{background:var(--blue);color:#fff}.btn.ok{background:var(--green);color:#fff}.btn.bad{background:var(--rtint);color:var(--red)}.btn.sm{padding:6px 14px;min-height:34px;font-size:14px}.btn.lg{padding:12px 24px;min-height:48px;font-size:17px;font-weight:600}
+.btn[disabled]{opacity:.38;cursor:not-allowed}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 45%,transparent);outline-offset:2px}
+.card{background:var(--panel);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+.mute{color:var(--mute)}.small{font-size:13.5px}.code{font-weight:600;color:var(--mute);font-size:13.5px;font-variant-numeric:tabular-nums}
+input[type=text],select,textarea{width:100%;border:1px solid var(--line);background:light-dark(#FBFBFD,#161618);border-radius:10px;padding:10px 12px;font-size:16px}
+textarea{resize:vertical;line-height:1.45}
+label.f{display:block;font-weight:600;font-size:13.5px;margin:14px 0 6px;color:var(--mute)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;font-size:12.5px;font-weight:600;white-space:nowrap;background:var(--fill2);color:var(--mute)}
+.pill.g{background:var(--gtint);color:var(--green)}.pill.o{background:var(--otint);color:var(--orange)}.pill.r{background:var(--rtint);color:var(--red)}.pill.b{background:var(--btint);color:var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+/* steps */
+.step{background:var(--panel);border-radius:20px;box-shadow:var(--shadow);margin-bottom:12px;overflow:hidden}
+.step-h{display:flex;gap:14px;align-items:center;padding:16px 20px;cursor:pointer;border:0;background:none;width:100%;text-align:left}
+.num{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--fill);flex:none}
+.step.done .num{background:var(--green);color:#fff}.step.cur .num{background:var(--blue);color:#fff}
+.step-h b{font-size:17px;font-weight:600;display:block}.step-h span{font-size:13.5px;color:var(--mute)}
+.step-b{padding:0 20px 20px 66px}
+.track{display:flex;gap:4px;margin:6px 0 2px}.track i{flex:1;height:6px;border-radius:6px;background:var(--fill)}.track i.d{background:var(--green)}.track i.c{background:var(--blue)}
+.list{background:var(--fill2);border-radius:14px;overflow:hidden}
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}.li:last-child{border-bottom:0}
+.li .sub{font-size:13.5px;color:var(--mute)}
+.tx{max-height:220px;overflow:auto;font-size:14px;background:var(--fill2);border-radius:12px;padding:10px 12px}.tx div{padding:3px 0}.tx b{color:var(--mute);font-weight:600;font-variant-numeric:tabular-nums;margin-right:6px}
+.lesson{border-top:1px solid var(--line);padding:14px 0}.lesson:first-child{border-top:0}
+.scn{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}.scn:last-child{border-bottom:0}
+.part{font-size:12px;font-weight:600;color:var(--mute)}
+.thumb{aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#E3ECF7}.thumb svg{width:100%;height:100%;display:block}
+.spin{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--fill);border-top-color:var(--blue);animation:sp .9s linear infinite;display:inline-block;vertical-align:-3px}@keyframes sp{to{transform:rotate(360deg)}}
+.pbar{height:6px;background:var(--fill);border-radius:6px;overflow:hidden;margin-top:6px}.pbar i{display:block;height:100%;background:var(--blue)}
+video{width:100%;border-radius:12px;background:#000;display:block}
+.sess{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line);cursor:pointer}.sess:last-child{border-bottom:0}.sess:hover{background:var(--fill2)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);top:16px;background:light-dark(rgba(29,29,31,.92),rgba(245,245,247,.95));color:var(--bg);padding:11px 18px;border-radius:14px;max-width:min(440px,92vw);z-index:70;font-size:14.5px;font-weight:500;transition:opacity .25s}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.4);display:grid;place-items:center;z-index:50;padding:16px}.dlg .card{width:min(900px,100%);max-height:92vh;overflow:auto}
+.stage{aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#E3ECF7}.stage svg{width:100%;height:100%;display:block}
+.foot{position:sticky;bottom:-20px;background:var(--panel);margin:16px -20px -20px;padding:12px 20px 20px;justify-content:flex-end;border-top:1px solid var(--line)}
+.warn{background:var(--otint);color:light-dark(#7A3B00,#FFD8A8);border-radius:12px;padding:10px 14px;font-size:14px;margin:10px 0}
+@media(max-width:640px){.step-b{padding:0 16px 18px}.scn{grid-template-columns:minmax(0,1fr)}.step-h{padding:14px 16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bar"><div class="in"><div class="brand"><svg width="34" height="34" viewBox="0 0 38 38" aria-hidden="true"><rect width="38" height="38" rx="10" fill="#F9A556"/><path d="M9 12h20M19 12v16" stroke="#1A2B45" stroke-width="4.5" stroke-linecap="round"/><circle cx="29" cy="27" r="3.5" fill="#1A2B45"/></svg><div>TMJ Studio<small>Từ buổi record tới video hoàn thiện</small></div></div><span style="flex:1"></span><span id="ind"></span><a class="btn sm" id="applink" href="/" hidden>Mở app quản lý</a></div></div>
+<main id="main"><p class="mute">Đang mở…</p></main>
+<div id="dlg"></div>
+<div class="toast" id="toast" style="opacity:0;pointer-events:none"></div>
+<script>
+{
+/*ENGINE*/
+
+/* ============ TMJ Studio ============ */
+const ACT_T={recorded:'Máy rút ý và viết kịch bản',master_approved:'Máy viết lại kịch bản',scripts_approved:'Máy tạo giọng',voiced:'Máy dựng video',rendered:'Máy kiểm tra video',draft_submitted:'Máy soát phiếu'};
+const actOf=st=>ACT_T[st]||SL[st].act;
+const list=()=>Object.values(S.lessons).sort((a,b)=>a.id.localeCompare(b.id));
+const TK='tmj-studio-v1',TS={sessions:{}};
+try{TS.sessions=JSON.parse(localStorage.getItem(TK)||'{}').sessions||{}}catch(e){}
+const VV={view:'home',id:null,open:{},files:{},running:null};
+let SRVW={current:null,queue:[]},SRVI={};
+const saveT=()=>{try{localStorage.setItem(TK,JSON.stringify({sessions:SRV?{}:TS.sessions}))}catch(e){}};
+async function sfetch(u,o={}){const r=await fetch(u,o);if(!r.ok){let m='Lỗi máy chủ '+r.status;try{m=(await r.json()).error||m}catch(e){}throw new Error(m)}return r}
+async function saveSession(x,quiet){x.updated=now();TS.sessions[x.id]=x;saveT();if(SRV){try{await sfetch('/api/sessions/'+x.id,{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(x)})}catch(e){toast(e.message)}}if(!quiet)render()}
+const cur=()=>TS.sessions[VV.id];
+const lessonsOf=s=>(s.lessonIds||[]).map(id=>S.lessons[id]).filter(Boolean);
+const parseTx=txt=>lines(txt).map(l=>{const m=l.match(/^(?:\[?\s*)?(?:([^:(\[]{1,30})\s*)?[\[(]?\s*(\d{1,2}:\d{2})(?::\d{2})?\s*[\])]?\s*[:\-–]?\s*(.*)$/);return m&&m[3]?{t:m[2].padStart(5,'0'),text:m[3].trim()}:null}).filter(Boolean);
+function nextCode(brand){const used=new Set([...list().map(L=>L.module.split(' ')[0]),...Object.values(TS.sessions).map(s=>s.code)]);for(let n=1;n<100;n++){const c=brand==='tax'?`TA80-M${String(n).padStart(2,'0')}`:`SM-80.${String(n).padStart(2,'0')}`;if(!used.has(c))return c}return 'SM-81.01'}
+function newSession(sample){const id='s'+Date.now().toString(36);const s={id,title:sample?'Giao chỉ tiêu (mẫu)':'',brand:'salemind',code:nextCode('salemind'),expert:sample?'Nguyễn Văn An':'',lessons:sample?['Chỉ tiêu tuần hay tháng?','Cây KPI cho đội nhỏ','Thưởng theo kết quả hay theo hoạt động?']:[],tx:[],src:'',audio:null,segs:null,by:'',lessonIds:[],created:now()};return s}
+function stepsOf(s){const ls=lessonsOf(s);const allAt=st=>ls.length&&ls.every(L=>SI(L.status)>=SI(st));return[!!(s.title&&s.lessons.length),s.tx.length>=3,ls.length>0,allAt('scripts_approved'),allAt('qa_passed')]}
+const SI=st=>STATES.indexOf(st);
+function curStep(s){const d=stepsOf(s);const i=d.indexOf(false);return i<0?5:i}
+
+/* --- khóa → module → bài --- */
+const courses=()=>Object.values(TS.sessions).filter(x=>x.kind==='course').sort((a,b)=>b.created-a.created);
+const modsOf=c=>Object.values(TS.sessions).filter(x=>x.kind!=='course'&&x.courseId===c.id).sort((a,b)=>a.code.localeCompare(b.code));
+const looseMods=()=>Object.values(TS.sessions).filter(x=>x.kind!=='course'&&!(x.courseId&&TS.sessions[x.courseId])).sort((a,b)=>b.created-a.created);
+const courseOf=s=>s&&TS.sessions[s.courseId];
+const lenOf=c=>c?`${c.minLen||10}–${c.maxLen||15}`:'10–15';
+function nextCourseCode(brand){const used=new Set([...list().map(L=>L.module.split(/[.\-]M?\d+\s|\s/)[0]),...list().map(L=>(L.module.match(/^(SM-\d+|TA\d+)/)||[])[1]),...Object.values(TS.sessions).map(x=>x.kind==='course'?x.code:(x.code.match(/^(SM-\d+|TA\d+)/)||[])[1])]);
+ for(let n=81;n<100;n++){const c=brand==='tax'?'TA'+n:'SM-'+n;if(!used.has(c))return c}return brand==='tax'?'TA99':'SM-99'}
+const modCode=(c,i)=>c.brand==='tax'?`${c.code}-M${String(i).padStart(2,'0')}`:`${c.code}.${String(i).padStart(2,'0')}`;
+const SAMPLE_COURSE={title:'Sales Director & Growth',expert:'Nguyễn Văn An',outline:`Sales strategy & annual planning
+- Chọn thị trường và khách hàng mục tiêu cho năm
+- Từ mục tiêu doanh thu đến kế hoạch từng quý
+- Phân bổ nguồn lực và chỉ tiêu theo kênh
+Revenue model & unit economics
+- Các mô hình doanh thu thường gặp
+- CAC, LTV và thời gian hoàn vốn
+- Đọc unit economics để quyết định tăng trưởng
+Key account management
+- Chọn và phân hạng key account
+- Lập kế hoạch cho từng tài khoản lớn
+- Mở rộng doanh thu từ khách hàng hiện có
+Xây dựng tổ chức Sales scale-up
+- Cấu trúc đội sales theo từng giai đoạn
+- Tuyển và onboard sales nhanh
+- Cơ chế lương thưởng khi mở rộng đội
+Quản trị liên phòng ban Sales–MKT
+- Thống nhất định nghĩa lead và cam kết giữa hai bên
+- Họp pipeline chung Sales–MKT
+- Chỉ số chung và cách chia trách nhiệm`};
+function parseCourse(txt){const mods=[];for(const raw of String(txt||'').split('\n')){if(!raw.trim())continue;
+  if(/\t|\|/.test(raw)){const c=raw.split(/\t|\|/).map(x=>x.trim());if(c[0]&&c[1]){let m=mods.find(x=>x.title===c[0]);if(!m)mods.push(m={title:c[0],lessons:[]});m.lessons.push(c[1]);continue}}
+  const m=raw.match(/^(\s*)([-*•+]|\d+[.)])?\s*(.*)$/),txt2=m[3].replace(/^(module|mô-?đun)\s*\d*\s*[:.\-–]\s*/i,'').replace(/^(bài|bai)\s*\d*\s*[:.\-–]\s*/i,'').trim();if(!txt2)continue;
+  if(m[1].length||m[2])(mods.at(-1)||(mods.push({title:'Module 1',lessons:[]}),mods[0])).lessons.push(txt2);else mods.push({title:txt2,lessons:[]})}
+ return mods}
+function vHome(){const cs=courses(),lo=looseMods();
+ return`<div class="top"><div><h1>Khóa học</h1><p>Mỗi khóa gồm nhiều module, mỗi module khoảng 3 bài, mỗi bài 10–15 phút. Mỗi module record trong một buổi đàm thoại với chuyên gia; máy tách bài, viết kịch bản, chị duyệt rồi máy dựng video.</p></div><button class="btn pri lg" data-a="c-new">Khóa mới</button></div>
+ ${cs.length?cs.map(c=>{const ms=modsOf(c),nL=ms.reduce((a,m)=>a+m.lessons.length,0),ls=ms.flatMap(lessonsOf),vid=ls.filter(L=>SI(L.status)>=SI('qa_passed')).length,wait=ls.filter(L=>L.status==='scripts_draft').length;
+  return`<div class="sess card" data-a="c-open" data-id="${c.id}" style="margin-bottom:12px;border-bottom:0"><div><span class="code">${esc(c.code)} · ${c.brand==='tax'?'Tax Academy':'SaleMind'}</span><h2 style="margin:4px 0 8px">${esc(c.title)}</h2>
+  <div class="track">${ms.map(m=>{const k=curStep(m);return`<i class="${k>=5?'d':k>=2?'c':''}" title="${esc(m.title)}"></i>`}).join('')}</div>
+  <span class="small mute">${ms.length} module · ${nL} bài · mỗi bài ${lenOf(c)} phút · ${vid}/${nL} video xong${wait?` · <b style="color:var(--orange)">${wait} kịch bản chờ duyệt</b>`:''}</span></div><span class="mute" style="font-size:22px">›</span></div>`}).join(''):`<div class="card" style="text-align:center;padding:36px"><h2>Chưa có khóa nào</h2><p class="mute">Tạo khóa bằng cách dán dàn ý: tên module, bên dưới là các bài có gạch đầu dòng. Hoặc mở khóa mẫu để xem cả quy trình.</p><div class="row" style="justify-content:center;margin-top:14px"><button class="btn" data-a="c-sample">Mở khóa mẫu “Sales Director & Growth”</button><button class="btn pri" data-a="c-new">Khóa mới</button></div></div>`}
+ ${lo.length?`<p class="small mute" style="margin:18px 4px 8px">Module chưa thuộc khóa nào</p><div class="card" style="padding:0;overflow:hidden">${lo.map(modRow).join('')}</div>`:''}`}
+function modRow(s,i){const d=stepsOf(s),k=curStep(s),ls=lessonsOf(s),vid=ls.filter(L=>SI(L.status)>=SI('qa_passed')).length,wait=ls.filter(L=>L.status==='scripts_draft').length;
+ const next=k>=5?'Xong cả module':['Nhập danh sách bài','Chờ record buổi đàm thoại','Tách theo bài','Chờ chị duyệt kịch bản','Máy đang dựng video'][k];
+ return`<div class="sess" data-a="open" data-id="${s.id}"><div><span class="code">${esc(s.code)}${i!=null?' · Module '+(i+1):''}</span><h3 style="margin:2px 0 6px">${esc(s.title||'Module chưa đặt tên')}</h3><div class="track">${d.map((x,j)=>`<i class="${x?'d':j===k?'c':''}"></i>`).join('')}</div><span class="small mute">${s.lessons.length} bài · ${k===3&&wait?`<b style="color:var(--orange)">${wait} kịch bản chờ duyệt</b>`:next}${vid?` · ${vid} video xong`:''}</span></div><span class="mute" style="font-size:22px">›</span></div>`}
+function vCourse(){const c=TS.sessions[VV.cid];if(!c){VV.view='home';return vHome()}const ms=modsOf(c);
+ return`<a href="#" data-a="home" class="small">‹ Tất cả khóa</a><div class="top" style="margin-top:6px"><div><span class="code">${esc(c.code)} · ${c.brand==='tax'?'Tax Academy':'SaleMind'} · Chuyên gia: ${esc(c.expert||'—')} · Mỗi bài ${lenOf(c)} phút</span><h1 style="margin-top:4px">${esc(c.title)}</h1></div><div class="row"><button class="btn" data-a="c-edit">Sửa khóa</button><button class="btn pri" data-a="m-add">Thêm module</button></div></div>
+ ${ms.length?`<div class="card" style="padding:0;overflow:hidden">${ms.map(modRow).join('')}</div>`:'<div class="card"><p class="mute">Khóa chưa có module. Bấm “Thêm module”.</p></div>'}
+ <p class="small mute" style="margin-top:14px">Mở từng module để gửi record buổi đàm thoại của module đó. Mã bài: ${esc(modCode(c,1))}-B1, ${esc(modCode(c,1))}-B2…</p>`}
+function courseDlg(c){const o=VV.cd||(VV.cd=c?{id:c.id,title:c.title,brand:c.brand,code:c.code,expert:c.expert,minLen:c.minLen||10,maxLen:c.maxLen||15,outline:''}:{title:'',brand:'salemind',code:nextCourseCode('salemind'),expert:'',minLen:10,maxLen:15,outline:''});const mods=parseCourse(o.outline);
+ dlg(`<h2>${o.id?'Sửa khóa':'Khóa mới'}</h2>
+ <div class="grid" style="margin-top:6px"><div><label class="f" for="cd-t">Tên khóa</label><input type="text" id="cd-t" data-c="cd" data-f="title" value="${esc(o.title)}" placeholder="Sales Director & Growth"></div><div><label class="f" for="cd-e">Chuyên gia</label><input type="text" id="cd-e" data-c="cd" data-f="expert" value="${esc(o.expert)}" placeholder="Tên chuyên gia"></div>
+ <div><label class="f" for="cd-b">Thương hiệu</label><select id="cd-b" data-c="cd" data-f="brand" ${o.id?'disabled':''}><option value="salemind" ${o.brand!=='tax'?'selected':''}>SaleMind</option><option value="tax" ${o.brand==='tax'?'selected':''}>Tax Academy</option></select></div><div><label class="f" for="cd-c">Mã khóa</label><input type="text" id="cd-c" data-c="cd" data-f="code" value="${esc(o.code)}" ${o.id?'readonly':''}></div>
+ <div><label class="f" for="cd-mi">Mỗi bài dài (phút)</label><div class="row" style="flex-wrap:nowrap"><input type="text" id="cd-mi" data-c="cd" data-f="minLen" value="${o.minLen}" inputmode="numeric" aria-label="Ít nhất"><span>–</span><input type="text" id="cd-ma" data-c="cd" data-f="maxLen" value="${o.maxLen}" inputmode="numeric" aria-label="Nhiều nhất"></div></div></div>
+ ${o.id?'':`<label class="f" for="cd-o">Dàn ý khóa: dòng không gạch là module, dòng có “-” là bài của module đó</label><textarea id="cd-o" data-c="cd" data-f="outline" rows="9" placeholder="Sales strategy &amp; annual planning&#10;- Chọn thị trường mục tiêu&#10;- Kế hoạch từng quý&#10;Revenue model &amp; unit economics&#10;- CAC, LTV và thời gian hoàn vốn">${esc(o.outline)}</textarea>
+ <div class="row" style="margin-top:8px"><button class="btn sm" data-a="cd-sample">Dán khóa mẫu</button><span class="small mute">${mods.length} module · ${mods.reduce((a,m)=>a+m.lessons.length,0)} bài</span></div>
+ ${mods.length?`<div class="list" style="margin-top:10px;max-height:240px;overflow:auto">${mods.map((m,i)=>`<div class="li"><div><b>${esc(modCode(o,i+1))} · ${esc(m.title)}</b><div class="sub">${m.lessons.length?m.lessons.map((t,j)=>`B${j+1}. ${esc(t)}`).join(' · '):'<span style="color:var(--orange)">Chưa có bài</span>'}</div></div><span></span></div>`).join('')}</div>`:''}`}
+ <div class="row foot"><button class="btn" data-a="close">Hủy</button><button class="btn pri" data-a="cd-ok" ${o.title&&(o.id||mods.length)?'':'disabled'}>${o.id?'Lưu':'Tạo khóa'}</button></div>`)}
+async function createCourse(o){const c={id:'c'+Date.now().toString(36),kind:'course',title:o.title.trim(),brand:o.brand,code:o.code.trim(),expert:o.expert.trim(),minLen:+o.minLen||10,maxLen:+o.maxLen||15,created:now()};await saveSession(c,true);
+ const mods=parseCourse(o.outline);for(let i=0;i<mods.length;i++){const s=newSession(false);Object.assign(s,{id:'s'+Date.now().toString(36)+i,courseId:c.id,title:mods[i].title,lessons:mods[i].lessons,brand:c.brand,code:modCode(c,i+1),expert:c.expert,created:now()+i});await saveSession(s,true)}return c}
+
+/* --- màn một buổi: 5 bước --- */
+const STEPN=['Bài trong module','Ghi âm và bản chép lời','Tách theo bài','Duyệt kịch bản','Video'];
+function vSession(){const s=cur();if(!s){VV.view='home';return vHome()}const d=stepsOf(s),k=curStep(s),locked=d[2];
+ const sum=[`${s.lessons.length} bài · ${esc(s.code)}`,s.tx.length?`${s.tx.length} dòng · ${esc(s.src||'')}`:'Chưa có',s.lessonIds.length?`Đã tách ${s.lessonIds.length} bài (${esc(s.by||'')})`:'Chưa tách',...[3,4].map(i=>{const ls=lessonsOf(s);if(!ls.length)return'';const n=ls.filter(L=>SI(L.status)>=SI(i===3?'scripts_approved':'qa_passed')).length;return`${n}/${ls.length} bài`})];
+ const body=[stepLessons,stepRecord,stepSplit,stepReviewUI,stepVideo];
+ const c=courseOf(s);return`${c?`<a href="#" data-a="c-open" data-id="${c.id}" class="small">‹ ${esc(c.title)}</a>`:'<a href="#" data-a="home" class="small">‹ Tất cả khóa</a>'}<div class="top" style="margin-top:6px"><div><span class="code">${esc(s.code)}${c?' · Module '+(modsOf(c).indexOf(s)+1)+'/'+modsOf(c).length+' · mỗi bài '+lenOf(c)+' phút':''}</span><h1 style="margin-top:4px">${esc(s.title||'Module mới')}</h1></div>${k>=5?'<span class="pill g">Xong cả module</span>':''}</div>
+ ${STEPN.map((n,i)=>{const open=VV.open[s.id+i]??(i===k||i===4&&lessonsOf(s).some(L=>SI(L.status)>=SI('scripts_approved')));return`<section class="step ${d[i]?'done':i===k?'cur':''}"><button class="step-h" data-a="toggle" data-i="${i}" aria-expanded="${open}"><span class="num">${d[i]?'✓':i+1}</span><span style="flex:1"><b>${n}</b><span>${sum[i]||''}</span></span><span class="mute">${open?'⌃':'⌄'}</span></button>${open?`<div class="step-b">${body[i](s,locked)}</div>`:''}</section>`}).join('')}`}
+function stepLessons(s,locked){const ro=locked?'readonly':'',c=courseOf(s);
+ if(c)return`${locked?'<p class="small mute">Đã tách bài nên không sửa danh sách được nữa.</p>':''}<label class="f" for="t-title">Tên module</label><input type="text" id="t-title" data-c="s" data-f="title" value="${esc(s.title)}" ${ro} placeholder="Ví dụ: Key account management">
+ <label class="f" for="t-ls">Các bài trong module, theo thứ tự sẽ nói trong buổi record (mỗi dòng một bài, mỗi bài ${lenOf(c)} phút)</label><textarea id="t-ls" data-c="s" data-f="lessons" rows="4" ${ro} placeholder="Chọn và phân hạng key account&#10;Lập kế hoạch cho từng tài khoản lớn">${esc(s.lessons.join('\n'))}</textarea>
+ <p class="small mute">Khóa “${esc(c.title)}” · chuyên gia ${esc(c.expert||'—')} · mã ${esc(s.code)}</p>${locked?'':`<div class="row" style="margin-top:12px"><button class="btn pri" data-a="next" ${s.title&&s.lessons.length?'':'disabled'}>Tiếp</button></div>`}`;
+ return`${locked?'<p class="small mute">Đã tách bài nên không sửa danh sách được nữa.</p>':''}<div class="grid"><div><label class="f" for="t-title">Tên module</label><input type="text" id="t-title" data-c="s" data-f="title" value="${esc(s.title)}" ${ro} placeholder="Ví dụ: Giao chỉ tiêu"></div><div><label class="f" for="t-ex">Chuyên gia</label><input type="text" id="t-ex" data-c="s" data-f="expert" value="${esc(s.expert)}" ${ro} placeholder="Tên chuyên gia"></div>
+ <div><label class="f" for="t-brand">Thương hiệu</label><select id="t-brand" data-c="s" data-f="brand" ${locked?'disabled':''}><option value="salemind" ${s.brand!=='tax'?'selected':''}>SaleMind</option><option value="tax" ${s.brand==='tax'?'selected':''}>Tax Academy</option></select></div><div><label class="f" for="t-code">Mã khóa con</label><input type="text" id="t-code" data-c="s" data-f="code" value="${esc(s.code)}" ${ro}></div></div>
+ <label class="f" for="t-ls">Các bài trong module, theo thứ tự sẽ nói trong buổi record (mỗi dòng một bài)</label><textarea id="t-ls" data-c="s" data-f="lessons" rows="5" ${ro} placeholder="Chỉ tiêu tuần hay tháng?&#10;Cây KPI cho đội nhỏ">${esc(s.lessons.join('\n'))}</textarea>
+ ${locked?'':`<div class="row" style="margin-top:12px"><button class="btn pri" data-a="next" ${s.title&&s.lessons.length?'':'disabled'}>Tiếp</button></div>`}`}
+function stepRecord(s,locked){return`<p class="small mute">${SRV?'Tải file ghi âm buổi đàm thoại lên: máy chuyển giọng thành chữ (ElevenLabs, tiếng Việt, có phân biệt người nói). Hoặc lấy từ Fireflies, hoặc dán bản chép lời.':'Bản này chạy trên trình duyệt: dán bản chép lời (mỗi dòng có mốc mm:ss) hoặc dùng dữ liệu mẫu. Chuyển giọng thành chữ cần máy chủ.'}</p>
+ ${locked?'':`<div class="row" style="margin:12px 0">${SRV?`<label class="btn pri" for="t-aud">${VV.busy==='stt'?'<span class="spin"></span> Đang chuyển thành chữ…':'Tải file ghi âm'}</label><input type="file" id="t-aud" accept="audio/*,video/*" hidden><button class="btn" data-a="ff">Lấy từ Fireflies</button>`:''}<label class="btn" for="t-txf">Chọn file .txt</label><input type="file" id="t-txf" accept=".txt,.vtt,.srt,text/plain" hidden><button class="btn" data-a="paste">Dán bản chép lời</button><button class="btn" data-a="sampletx">Dùng dữ liệu mẫu</button></div>`}
+ ${s.audio?`<p class="small">Ghi âm: ${esc(s.audio.file)}${s.audio.duration?' · '+mmss(s.audio.duration):''}${VV.files[s.id]?'':(SRV&&!locked?' · tải lại file nếu muốn dùng đoạn giọng thật của chuyên gia':'')}</p>`:''}
+ ${s.tx.length?`<div class="tx">${s.tx.slice(0,400).map(x=>`<div><b>${esc(x.t)}</b>${x.speaker?`<span class="mute">${esc(x.speaker)}:</span> `:''}${esc(x.text)}</div>`).join('')}</div>
+ ${locked?'':`<div class="row" style="margin-top:12px"><button class="btn pri" data-a="next">Tiếp</button></div>`}`:''}`}
+function stepSplit(s,locked){if(locked){return`<div class="list">${lessonsOf(s).map((L,j)=>`<div class="li"><div><b>${j+1}. ${esc(L.title)}</b><div class="sub">${esc(L.record?.session?.from||'')}–${esc(L.record?.session?.to||'')} · ${L.record?.transcript?.length||0} dòng</div></div><span class="code">${esc(L.id)}</span></div>`).join('')}</div>`}
+ const segs=s.segs,tx=s.tx;
+ return`<p class="small mute">Máy chia bản chép lời thành ${s.lessons.length} đoạn theo thứ tự bài${CL||SRV?' (Claude nếu máy chủ có khóa)':''}. Kiểm tra mốc bắt đầu từng bài, sửa nếu chưa đúng.</p>
+ <div class="row" style="margin:12px 0"><button class="btn ${segs?'':'pri'}" data-a="split" ${tx.length>=3?'':'disabled'}>${VV.busy==='split'?'<span class="spin"></span> Đang tách…':segs?'Tách lại':'Tách theo bài'}</button></div>
+ ${segs?`<div class="list">${segs.map((g,j)=>{const a=tx[g.i0],b=tx[g.i1];return`<div class="li"><div><b>${j+1}. ${esc(s.lessons[j]||'')}</b><div class="sub">${g.i1-g.i0+1} dòng · ${esc(a?.t||'')}–${esc(b?.t||'')} · “${esc(cut(stripLead(a?.text||''),12))}”</div></div><input type="text" data-c="seg" data-j="${j}" value="${esc(a?.t||'')}" ${j===0?'disabled':''} style="width:84px" aria-label="Bắt đầu bài ${j+1}"></div>`}).join('')}</div>
+ <div class="row" style="margin-top:14px"><button class="btn pri lg" data-a="confirm">Xác nhận, viết kịch bản</button></div>`:''}`}
+function lessonState(L){const st=L.status;if(L.machineError)return`<span class="pill r">Máy lỗi: ${esc(L.machineError.msg.slice(0,60))}</span> <button class="btn sm" data-a="retry" data-id="${esc(L.id)}">Thử lại</button>`;
+ if(SRV&&SRVW.current===L.id)return`<span class="spin"></span> <span class="small">${esc(actOf(st))}${SRVW.progress?` · ${esc(SRVW.progress.what)} ${Math.round(SRVW.progress.n/SRVW.progress.of*100)}%`:''}</span>`;
+ if(MACHINE.includes(st)&&!(st==='voiced'&&L.qaBlocked))return`<span class="spin"></span> <span class="small mute">${esc(actOf(st))}…</span>`;
+ if(st==='scripts_draft')return'<span class="pill o">Chờ chị duyệt</span>';if(st==='voiced'&&L.qaBlocked)return'<span class="pill r">Kiểm tra chặn</span>';if(SI(st)>=SI('qa_passed'))return'<span class="pill g">Video xong</span>';if(SI(st)>=SI('scripts_approved'))return'<span class="pill b">Đã duyệt</span>';return`<span class="pill">${esc(SL[st].l)}</span>`}
+function stepReviewUI(s){const ls=lessonsOf(s);if(!ls.length)return'<p class="mute">Kịch bản hiện ở đây sau khi tách bài.</p>';const wait=ls.filter(L=>L.status==='scripts_draft');
+ return`${SRV?SRVI.claude?`<p class="small mute" style="margin-bottom:8px">Máy viết kịch bản bằng Claude (${esc(SRVI.model||'')}).</p>`:'<div class="warn">Máy chủ chưa có khóa Claude, nên kịch bản đang viết theo quy tắc và chỉ dài khoảng 2–3 phút. Thêm biến ANTHROPIC_API_KEY cho máy chủ rồi bấm “Yêu cầu viết lại” để máy viết đủ độ dài.</div>':''}${wait.length>1?`<div class="row" style="margin-bottom:6px"><button class="btn ok" data-a="approve-all">Duyệt cả ${wait.length} bài</button></div>`:''}${ls.map(L=>{const open=VV.open['L'+L.id]??(L.status==='scripts_draft'&&L.id===wait[0]?.id);
+  return`<div class="lesson"><div class="row" style="justify-content:space-between"><div><b>${esc(L.title)}</b><div class="small mute">${esc(L.id)}${L.scripts?` · ${L.scripts.video.scenes.length} cảnh · ~${mmss(timeline(L).total)} · viết bởi ${esc(L.scripts.by)}`:''}${L.scripts&&L.targetMin&&timeline(L).total<60*parseFloat(L.targetMin)?` <span class="pill o" title="Máy viết theo quy tắc nên còn ngắn. Có khóa Claude thì máy viết đủ độ dài.">Ngắn hơn mục tiêu ${esc(L.targetMin)} phút</span>`:''}</div></div><div class="row">${lessonState(L)}${L.scripts?`<button class="btn sm" data-a="ltoggle" data-id="${esc(L.id)}">${open?'Thu lại':'Xem kịch bản'}</button>`:''}</div></div>
+  ${open&&L.scripts?scriptView(L):''}</div>`}).join('')}`}
+function scriptView(L){const ed=L.status==='scripts_draft';const sc=L.scripts.video.scenes;
+ return`<div style="margin-top:10px">${L.scripts.rewriteNote?`<p class="small"><b>Viết lại theo yêu cầu:</b> ${esc(L.scripts.rewriteNote)}</p>`:''}${sc.map((c,si)=>`<div class="scn"><div><div class="thumb" data-thumb="${esc(L.id)}|${si}"></div><div class="part" style="margin-top:4px">${esc(c.id)} · ${PARTS[c.part].l}</div></div><div>${c.lines.map((l,li)=>l.voice==='expert'?`<p class="small"><span class="pill g">Giọng thật chuyên gia</span> ${esc(l.text)}</p>`:ed?`<textarea data-c="line" data-id="${esc(L.id)}" data-si="${si}" data-li="${li}" rows="2" style="margin-bottom:6px" aria-label="Câu ${li+1} cảnh ${esc(c.id)}">${esc(l.text)}</textarea>`:`<p style="margin:2px 0 6px">${esc(l.text)}</p>`).join('')}<div class="small mute">${c.props.map(p=>esc(PROPS[p.asset]||p.asset)).join(' · ')}</div></div></div>`).join('')}
+ ${ed?`<div class="row" style="margin-top:12px"><button class="btn ok" data-a="approve" data-id="${esc(L.id)}">Duyệt, dựng video</button><button class="btn bad" data-a="rewrite" data-id="${esc(L.id)}">Yêu cầu viết lại</button><button class="btn sm" data-a="preview" data-id="${esc(L.id)}">Xem thử bằng hình động</button></div>`:''}</div>`}
+function stepVideo(s){const ls=lessonsOf(s).filter(L=>SI(L.status)>=SI('scripts_approved'));if(!ls.length)return'<p class="mute">Video hiện ở đây sau khi chị duyệt kịch bản.</p>';
+ return ls.map(L=>{const done=SI(L.status)>=SI('qa_passed'),real=SRV&&L.render?.real;const fu=f=>`/files/${encodeURIComponent(L.id)}/${f}?v=${L.render?.at||0}`;
+  return`<div class="lesson"><div class="row" style="justify-content:space-between"><b>${esc(L.title)}</b><div class="row">${lessonState(L)}</div></div>
+  ${L.status==='voiced'&&L.qaBlocked?`<div class="warn">Kiểm tra tự động chặn: ${esc((L.qa?.results||[]).filter(r=>!r.pass&&r.lvl==='b').map(r=>r.check+' ('+r.detail+')').join('; '))}. ${SRV?'<a href="/">Sửa trong app quản lý</a> rồi bấm Dựng lại.':''} <button class="btn sm" data-a="rebuild" data-id="${esc(L.id)}">Dựng lại</button></div>`:''}
+  ${done?real?`<video controls preload="metadata" playsinline src="${fu('build/video.mp4')}" style="margin-top:10px"></video><div class="row" style="margin-top:8px"><a class="btn sm pri" href="${fu('build/video.mp4')}&dl=1">Tải MP4</a><a class="btn sm" href="${fu('build/subs.srt')}&dl=1">Phụ đề SRT</a><a class="btn sm" href="${fu('build/handoff/video_khong_nhac.mp4')}&dl=1">Video không nhạc (CapCut)</a><span class="small mute">${esc(L.render.spec||'')} · ${mmss(L.render.duration)}</span></div>`:`<div class="row" style="margin-top:10px"><button class="btn pri sm" data-a="preview" data-id="${esc(L.id)}">Xem video (bản xem trước)</button><span class="small mute">Video MP4 thật cần chạy trên máy chủ.</span></div>`:''}</div>`}).join('')}
+
+/* --- xem trước bằng hình động --- */
+let PV=null;
+function preview(L){const tl=timeline(L);PV={L,tl,t:0,play:true,last:-1};dlg(`<div class="row" style="justify-content:space-between;margin-bottom:10px"><h3>${esc(L.title)}</h3><button class="btn sm" data-a="close">Đóng</button></div><div class="stage" id="pst"></div><div class="row" style="margin-top:10px"><button class="btn sm" data-a="pv-play" id="pvb">❚❚ Dừng</button><span class="small mute" id="pvt"></span></div><p class="small mute">Bản xem trước bằng hình động, chưa có giọng. Video MP4 có giọng dựng trên máy chủ.</p>`);requestAnimationFrame(pvLoop)}
+function pvLoop(ts){if(!PV||!$('#pst'))return;if(PV.play){if(PV.last>=0)PV.t+=(ts-PV.last)/1000;PV.last=ts;if(PV.t>=PV.tl.total){PV.t=PV.tl.total;PV.play=false;$('#pvb').textContent='▶ Phát'}}else PV.last=-1;$('#pst').innerHTML=frameSVG(PV.L,PV.t,{tl:PV.tl,preview:true});$('#pvt').textContent=mmss(PV.t)+' / '+mmss(PV.tl.total);requestAnimationFrame(pvLoop)}
+function dlg(h){$('#dlg').innerHTML=`<div class="dlg" data-a="bg"><div class="card" role="dialog" aria-modal="true">${h}</div></div>`}
+function closeDlg(){$('#dlg').innerHTML='';PV=null}
+
+/* --- máy chạy trên trình duyệt (khi không có máy chủ) --- */
+async function machineStep(L){const s=L.status;if(s==='recorded')await stepDemo(L,false);else if(s==='master_approved')await stepScripts(L,false);else if(s==='scripts_approved')stepVoice(L);else if(s==='voiced')stepRender(L);else if(s==='rendered'){stepQA(L);if(L.status==='voiced')L.qaBlocked=true}else if(s==='draft_submitted')await stepReview(L,false)}
+function tick(){if(SRV||VV.running)return;const mine=new Set(Object.values(TS.sessions).flatMap(s=>s.lessonIds||[]));const L=list().find(l=>mine.has(l.id)&&MACHINE.includes(l.status)&&!(l.status==='voiced'&&l.qaBlocked));if(!L)return;VV.running=L.id;
+ setTimeout(async()=>{try{await machineStep(L);await persist(L)}catch(e){console.error(e)}finally{VV.running=null;setTimeout(tick,50)}},900)}
+function indHTML(){if(SRV){const n=SRVW.queue.length+(SRVW.current&&!SRVW.queue.includes(SRVW.current)?1:0);return n?`<span class="small mute"><span class="spin"></span> Máy chủ: ${n} việc</span>`:''}return VV.running?'<span class="small mute"><span class="spin"></span> Máy đang chạy</span>':''}
+
+/* --- vẽ --- */
+function render(){const m=$('#main');if(!m)return;const a=document.activeElement,keep=a&&a.id&&/INPUT|TEXTAREA/.test(a.tagName)?{id:a.id,s:a.selectionStart}:null;
+ m.innerHTML=VV.view==='session'?vSession():VV.view==='course'?vCourse():vHome();$('#ind').innerHTML=indHTML();$('#applink').hidden=!SRV;
+ document.querySelectorAll('[data-thumb]').forEach(el=>{const[id,si]=el.dataset.thumb.split('|');const L=S.lessons[id];if(L?.scripts){const tl=timeline(L),sc=tl.scenes[+si];el.innerHTML=frameSVG(L,sc.end-.3-(L.scripts.video.scenes[+si].pause_after||0),{tl,noSub:true})}});
+ if(keep){const e=document.getElementById(keep.id);if(e){e.focus();try{e.setSelectionRange(keep.s,keep.s)}catch(er){}}}
+ setTimeout(tick,0)}
+
+/* --- thao tác --- */
+async function ensureExpert(name){if(!name)return'';S.cfg.experts=S.cfg.experts||{};const f=Object.entries(S.cfg.experts).find(([,x])=>x.name===name);if(f)return f[0];const id=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')||'chuyen_gia';S.cfg.experts[id]={name,voice_id:'',clone_type:'',speed:1,consent_signed:false,consent_date:'',consent_scope:''};saveCfg();return id}
+async function busyDo(kind,fn){VV.busy=kind;render();try{await fn()}catch(e){toast(e.message||String(e))}finally{VV.busy=null;render()}}
+const A={
+ home:(b,e)=>{e.preventDefault();VV.view='home';history.replaceState(null,'','#');render()},
+ 'c-open':(b,e)=>{e?.preventDefault?.();VV.view='course';VV.cid=b.dataset.id;history.replaceState(null,'','#'+b.dataset.id);render();scrollTo(0,0)},
+ 'c-new':()=>{VV.cd=null;courseDlg()},'c-edit':()=>{VV.cd=null;courseDlg(TS.sessions[VV.cid])},
+ 'c-sample':async()=>{const c=await createCourse({title:SAMPLE_COURSE.title+' (mẫu)',brand:'salemind',code:nextCourseCode('salemind'),expert:SAMPLE_COURSE.expert,minLen:10,maxLen:15,outline:SAMPLE_COURSE.outline});VV.view='course';VV.cid=c.id;history.replaceState(null,'','#'+c.id);render();toast('Đã tạo khóa mẫu: 5 module, 15 bài. Tên bài là gợi ý, chị sửa lại cho đúng.')},
+ 'cd-sample':()=>{Object.assign(VV.cd,{title:VV.cd.title||SAMPLE_COURSE.title,expert:VV.cd.expert||SAMPLE_COURSE.expert,outline:SAMPLE_COURSE.outline});courseDlg()},
+ 'cd-ok':async()=>{const o=VV.cd;if(o.id){const c=TS.sessions[o.id];Object.assign(c,{title:o.title.trim(),expert:o.expert.trim(),minLen:+o.minLen||10,maxLen:+o.maxLen||15});await saveSession(c,true);for(const m of modsOf(c))if(!m.lessonIds.length){m.expert=c.expert;await saveSession(m,true)}closeDlg();render();return}
+  const c=await createCourse(o);closeDlg();VV.cd=null;VV.view='course';VV.cid=c.id;history.replaceState(null,'','#'+c.id);render();toast('Đã tạo khóa “'+c.title+'” với '+modsOf(c).length+' module')},
+ 'm-add':async()=>{const c=TS.sessions[VV.cid],n=modsOf(c).length+1;let code=modCode(c,n),k=n;while(Object.values(TS.sessions).some(x=>x.code===code))code=modCode(c,++k);const s=newSession(false);Object.assign(s,{courseId:c.id,brand:c.brand,code,expert:c.expert});await saveSession(s,true);VV.view='session';VV.id=s.id;history.replaceState(null,'','#'+s.id);render()},
+ open:b=>{VV.view='session';VV.id=b.dataset.id;history.replaceState(null,'','#'+b.dataset.id);render();scrollTo(0,0)},
+ new:async()=>{const s=newSession(false);await saveSession(s,true);VV.view='session';VV.id=s.id;render()},
+ sample:async()=>{const s=newSession(true);await saveSession(s,true);VV.view='session';VV.id=s.id;render()},
+ toggle:b=>{const s=cur(),k=s.id+b.dataset.i;const d=stepsOf(s),i=+b.dataset.i;VV.open[k]=!(VV.open[k]??(i===curStep(s)));render()},
+ ltoggle:b=>{const k='L'+b.dataset.id;const L=S.lessons[b.dataset.id];VV.open[k]=!(VV.open[k]??(L.status==='scripts_draft'));render()},
+ next:()=>{const s=cur();Object.keys(VV.open).filter(k=>k.startsWith(s.id)).forEach(k=>delete VV.open[k]);render();scrollTo(0,0)},
+ paste:()=>dlg(`<h3>Dán bản chép lời</h3><p class="small mute">Mỗi dòng có mốc mm:ss, ví dụ “03:15 Chuyên gia: …”. Bản xuất của Fireflies dán được ngay.</p><textarea id="pt" rows="12"></textarea><div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn" data-a="close">Hủy</button><button class="btn pri" data-a="paste-ok">Dùng bản này</button></div>`),
+ 'paste-ok':async()=>{const s=cur();s.tx=parseTx($('#pt').value);s.src='Dán tay';s.segs=null;closeDlg();await saveSession(s);toast(s.tx.length+' dòng có mốc thời gian')},
+ sampletx:async()=>{const s=cur();const fake=s.lessons.map((t,i)=>({id:'X'+i,title:t,module:s.code+' '+s.title,main_question:''}));s.tx=sampleSession(fake);s.src='Dữ liệu mẫu';s.segs=null;await saveSession(s)},
+ ff:()=>busyDo('ff',async()=>{const s=cur();const r=await(await sfetch('/api/fireflies/'+encodeURIComponent(s.code))).json();s.tx=r.lines;s.src='Fireflies: '+r.title;s.segs=null;await saveSession(s,true)}),
+ split:()=>busyDo('split',async()=>{const s=cur();const fake=s.lessons.map((t,i)=>({id:'L'+i,title:t,main_question:''}));let r;
+  if(SRV)r=await(await sfetch('/api/split-titles',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({lessons:fake,transcript:s.tx})})).json();else r=await splitSession(fake,s.tx);
+  s.segs=r.segments.map(g=>({i0:g.i0,i1:g.i1}));s.by=r.by;await saveSession(s,true);toast('Đã tách '+s.segs.length+' bài ('+r.by+')')}),
+ confirm:()=>busyDo('confirm',async()=>{const s=cur(),ex=await ensureExpert(s.expert);const pre=s.code;let n=1;const ids=[];
+  if(SRV&&VV.files[s.id]){const f=VV.files[s.id];const idsPlan=[];let k=1;for(let j=0;j<s.lessons.length;j++){let id;do{id=pre+'-B'+k++}while(S.lessons[id]||idsPlan.includes(id));idsPlan.push(id)}
+   const r=await(await sfetch('/api/session-audio',{method:'POST',headers:{'x-filename':encodeURIComponent(f.name),'x-ids':idsPlan.join(',')},body:f})).json();s.audio={...s.audio,srvFile:r.file}}
+  for(let j=0;j<s.lessons.length;j++){let id;do{id=pre+'-B'+n++}while(S.lessons[id]);const g=s.segs[j],ln=s.tx.slice(g.i0,g.i1+1),a=parseMMSS(ln[0]?.t),b=parseMMSS(ln.at(-1)?.t)+20;
+   const il=ln.find(x=>/insight|điều tôi muốn anh chị nhớ|tóm lại/i.test(x.text));
+   const L=newLesson({id,brand:s.brand,mascot:s.brand==='tax'?'chi_tam':'anh_tri',module:pre+' '+s.title,course:courseOf(s)?.title||'TMJ Studio',sub:s.title,order:j+1,title:s.lessons[j],targetMin:lenOf(courseOf(s)),audience:['CEO','Sales Director'],expert_id:ex,status:'ready_to_record',session:s.id});
+   logIt(L,'Tạo từ TMJ Studio, module “'+s.title+'”'+(courseOf(s)?' của khóa “'+courseOf(s).title+'”':''),{who:'Product',role:'product',to:'ready_to_record'});
+   L.record={file:s.audio?.srvFile||s.audio?.file||'(chưa có file tiếng sạch)',duration:b-a,insight:il?{start:parseMMSS(il.t),end:Math.min(b,parseMMSS(il.t)+120),confirmed:false}:{start:Math.max(a,b-90),end:b,confirmed:false},transcript:recLines(ln.map(x=>({t:x.t,text:x.speaker&&!/^\S+\s*:/.test(x.text)?x.text:x.text}))),source:s.src||'TMJ Studio',session:{sub:s.code,from:ln[0]?.t,to:ln.at(-1)?.t},firstLineOk:true};
+   move(L,'recorded','Gửi record buổi đàm thoại của module (TMJ Studio)',{who:'Product',role:'product'});S.lessons[id]=L;ids.push(id);await persist(L)}
+  s.lessonIds=ids;await saveSession(s,true);toast('Đã gửi '+ids.length+' bài cho máy viết kịch bản')}),
+ approve:async b=>{const L=S.lessons[b.dataset.id];move(L,'scripts_approved','Duyệt kịch bản demo (TMJ Studio)',{who:'Product',role:'product'});VV.open['L'+L.id]=false;await persist(L);toast('Đã duyệt. Máy đang dựng video.')},
+ 'approve-all':async()=>{for(const L of lessonsOf(cur()).filter(l=>l.status==='scripts_draft')){move(L,'scripts_approved','Duyệt kịch bản demo (TMJ Studio)',{who:'Product',role:'product'});await persist(L)}toast('Đã duyệt tất cả. Máy đang dựng video.')},
+ rewrite:b=>dlg(`<h3>Yêu cầu máy viết lại</h3><label class="f" for="rw">Cần đổi gì?</label><textarea id="rw" rows="4" placeholder="Ví dụ: mở bài bằng case của chuyên gia, bớt thuật ngữ"></textarea><div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn" data-a="close">Hủy</button><button class="btn pri" data-a="rewrite-ok" data-id="${esc(b.dataset.id)}">Gửi</button></div>`),
+ 'rewrite-ok':async b=>{const r=$('#rw').value.trim();if(!r){toast('Ghi yêu cầu trước');return}const L=S.lessons[b.dataset.id];L.rewriteNote=r;move(L,'master_approved','Yêu cầu viết lại kịch bản (TMJ Studio)',{who:'Product',role:'product',reason:r});closeDlg();await persist(L)},
+ retry:async b=>{const L=S.lessons[b.dataset.id];if(SRV){await sfetch('/api/lessons/'+encodeURIComponent(L.id)+'/retry',{method:'POST'});return}delete L.machineError;await persist(L)},
+ rebuild:async b=>{const L=S.lessons[b.dataset.id];L.qaBlocked=false;logIt(L,'Dựng lại (TMJ Studio)');await persist(L)},
+ preview:b=>preview(S.lessons[b.dataset.id]),'pv-play':()=>{if(!PV)return;if(PV.t>=PV.tl.total)PV.t=0;PV.play=!PV.play;$('#pvb').textContent=PV.play?'❚❚ Dừng':'▶ Phát'},
+ close:()=>closeDlg(),bg:(b,e)=>{if(e.target===b)closeDlg()}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=A[b.dataset.a];if(f){if(b.tagName==='A'&&b.dataset.a!=='home')e.preventDefault();f(b,e)}});
+document.addEventListener('change',async e=>{const el=e.target,c=el.dataset?.c,s=cur();
+ if(c==='cd'){VV.cd[el.dataset.f]=el.value;if(el.dataset.f==='brand')VV.cd.code=nextCourseCode(el.value);const id=el.id;courseDlg();const e2=document.getElementById(id);if(e2&&el.tagName!=='SELECT'){e2.focus();try{e2.setSelectionRange(e2.value.length,e2.value.length)}catch(er){}}return}
+ if(c==='s'){if(el.dataset.f==='lessons')s.lessons=lines(el.value);else{s[el.dataset.f]=el.value.trim();if(el.dataset.f==='brand'&&!s.courseId)s.code=nextCode(el.value)}s.segs=null;await saveSession(s);return}
+ if(c==='seg'){const j=+el.dataset.j,k=s.tx.findIndex(x=>parseMMSS(x.t)>=parseMMSS(el.value));if(k>s.segs[j-1].i0&&(j===s.segs.length-1||k<s.segs[j+1].i0)){s.segs[j].i0=k;s.segs[j-1].i1=k-1;await saveSession(s)}else{toast('Mốc phải nằm giữa bài trước và bài sau');render()}return}
+ if(c==='line'){const L=S.lessons[el.dataset.id],l=L.scripts.video.scenes[+el.dataset.si].lines[+el.dataset.li];if(l.text!==el.value){l.text=el.value;l.speak=normalize(el.value);L.scripts.audio=audioFrom(L,L.scripts.video.scenes);logIt(L,'Sửa câu ở '+L.scripts.video.scenes[+el.dataset.si].id+' (TMJ Studio)');await persist(L)}return}
+ if(el.id==='t-txf'&&el.files[0]){s.tx=parseTx(await el.files[0].text());s.src=el.files[0].name;s.segs=null;await saveSession(s);return}
+ if(el.id==='t-aud'&&el.files[0]){const f=el.files[0];VV.files[s.id]=f;await busyDo('stt',async()=>{const r=await(await sfetch('/api/transcribe',{method:'POST',headers:{'x-filename':encodeURIComponent(f.name)},body:f})).json();s.tx=r.lines;s.src='ElevenLabs chuyển giọng thành chữ';s.audio={file:f.name,duration:r.duration};s.segs=null;await saveSession(s,true);toast(r.lines.length+' câu từ ghi âm')});return}});
+
+/* --- máy chủ --- */
+async function start(){
+ if(window.TMJ_SERVER){SRV={put:async L=>{try{await sfetch('/api/lessons/'+encodeURIComponent(L.id),{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(L)})}catch(e){toast(e.message)}},del:id=>sfetch('/api/lessons/'+encodeURIComponent(id),{method:'DELETE'}),cfg:()=>sfetch('/api/config',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(S.cfg)}).catch(()=>{})};
+  try{const r=await(await fetch('/api/state')).json();S.lessons=r.lessons||{};S.cfg=Object.assign(clone(DEF_CFG),r.cfg||{});TS.sessions=r.sessions||{};SRVW=r.worker||SRVW;SRVI=r.integrations||{}}catch(e){toast('Không kết nối được máy chủ')}
+  const es=new EventSource('/api/events');const later=()=>{clearTimeout(start.t);start.t=setTimeout(()=>{const a=document.activeElement;if(a&&/TEXTAREA|INPUT/.test(a.tagName)||document.querySelector('video:not([paused])')&&[...document.querySelectorAll('video')].some(v=>!v.paused)){later();return}render()},300)};
+  es.addEventListener('lesson',e=>{const L=JSON.parse(e.data);S.lessons[L.id]=L;later()});es.addEventListener('session',e=>{const x=JSON.parse(e.data);TS.sessions[x.id]=x;later()});
+  es.addEventListener('config',e=>{S.cfg=Object.assign(clone(DEF_CFG),JSON.parse(e.data))});es.addEventListener('worker',e=>{SRVW=JSON.parse(e.data);$('#ind').innerHTML=indHTML();later()})}
+ const h=location.hash.slice(1);if(h&&TS.sessions[h]){if(TS.sessions[h].kind==='course'){VV.view='course';VV.cid=h}else{VV.view='session';VV.id=h}}render()}
+start();
+(async()=>{const use=window.claude?.use;if(!use||SRV)return;try{CL=await use('sample')}catch(e){}})();
+}
+</script>
+</body>
+</html>
