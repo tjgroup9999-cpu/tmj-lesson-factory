@@ -18,6 +18,17 @@ Mặc định là **luồng demo** (đổi ở Cấu hình › Luồng làm vi�
 
 Lưu ý: ở luồng demo, Bản gốc được khóa tự động, **chưa qua chuyên gia duyệt** (nhật ký ghi rõ). Đặc tả gốc yêu cầu chuyên gia duyệt kiến thức; luồng **đầy đủ** giữ nguyên phiếu chuyên gia, 3 cổng duyệt, sách nói, ebook.
 
+## Thương hiệu
+
+Mặc định có SaleMind (SM) và Tax Academy (TA). Thêm thương hiệu mới ở **Cấu hình › Thương hiệu** trong app quản lý, hoặc nút **+ Thêm thương hiệu** trong hộp “Khóa mới” của TMJ Studio. Mỗi thương hiệu có:
+
+- tên và mã viết tắt 2–4 chữ (mã bài có dạng `HR-81.01-B1`);
+- đối tượng học mặc định;
+- mascot: chọn mascot có sẵn hoặc tạo mascot mới (dùng hình tạm), kèm trang phục;
+- loại nội dung: thông thường, hoặc thuế/pháp lý (áp quy tắc như Tax: không đọc số, cần căn cứ pháp luật, thẻ Tax Update).
+
+Thương hiệu lưu trong cấu hình chung (`config` trên máy chủ). Chỉ xóa được thương hiệu chưa có bài nào.
+
 ## TMJ Studio: công cụ riêng từ record tới video
 
 `tool.html` (mở ở `http://<máy chủ>/studio`) là công cụ chỉ làm một việc: biến record thành video, theo cấu trúc **Khóa → Module → Bài** (mỗi module khoảng 3 bài, mỗi bài 10–15 phút; độ dài đặt theo từng khóa).
